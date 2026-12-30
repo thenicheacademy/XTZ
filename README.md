@@ -2,6 +2,10 @@
 
 XTZ is a self-hostable website chatbot. Add your own content, then embed a chat widget that answers visitor questions from that content and cites its sources.
 
+**Live demo:** [https://xtz.185-249-73-249.nip.io/demo/](https://xtz.185-249-73-249.nip.io/demo/)
+
+The demo uses a fictional sample bookshop and runs without an AI model, so it quotes matching passages with citations rather than writing replies.
+
 It is an open-source alternative to Chatbase. XTZ is not affiliated with Chatbase.
 
 ![Owner dashboard](docs/screenshots/dashboard.png)
@@ -97,6 +101,20 @@ Copy [`.env.example`](.env.example) if you need to change the data directory, po
 pip install -e ".[dev]"
 pytest
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose changes, and [SECURITY.md](SECURITY.md) for how to report a vulnerability.
+
+## What this version does not do yet
+
+This release is a single-owner install. It does not yet:
+
+- Support more than one owner or more than one bot per install
+- Include user accounts, teams, billing, or multi-customer support
+- Remember earlier questions in a conversation when answering the next one
+- Stream replies; each answer is returned as a complete response
+- Search by embeddings by default; retrieval is keyword search, with optional embedding re-ranking when an embedding model is configured
+- Write generated replies when no chat model is connected; it quotes matching passages with citations instead
+- Hand a conversation to a human or capture leads
 
 ## Want it hosted for you?
 
