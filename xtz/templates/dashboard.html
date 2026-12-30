@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · {{ brand.NAME }}</title>
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand-lockup">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <strong>{{ brand.NAME }}</strong>
+          <span>Owner dashboard</span>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-view="overview">Overview</button>
+        <button class="nav-btn" data-view="knowledge">Knowledge</button>
+        <button class="nav-btn" data-view="widget">Widget</button>
+        <button class="nav-btn" data-view="model">Model</button>
+        <button class="nav-btn" data-view="conversations">Conversations</button>
+      </nav>
+      <form method="post" action="/logout">
+        <button class="ghost" type="submit">Sign out</button>
+      </form>
+    </aside>
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <p class="kicker" id="view-kicker">Overview</p>
+          <h1 id="view-title">Get a working widget in minutes</h1>
+        </div>
+        <div class="status-pills">
+          <span class="pill" id="pill-demo">Demo</span>
+          <span class="pill" id="pill-model">No model</span>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="steps">
+          <article>
+            <span>1</span>
+            <h2>Add knowledge</h2>
+            <p>Paste text, upload a file, or import pages from a site you control.</p>
+          </article>
+          <article>
+            <span>2</span>
+            <h2>Style the widget</h2>
+            <p>Set the name, colour, greeting, and the domains allowed to load it.</p>
+          </article>
+          <article>
+            <span>3</span>
+            <h2>Paste one script</h2>
+            <p>Drop the embed on your site. Answers stay grounded in your content.</p>
+          </article>
+        </div>
+        <div class="stats">
+          <div><strong id="stat-sources">0</strong><span>Sources</span></div>
+          <div><strong id="stat-chunks">0</strong><span>Chunks</span></div>
+          <div><strong id="stat-convos">0</strong><span>Conversations</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Embed code</h2>
+            <button type="button" id="copy-embed">Copy</button>
+          </div>
+          <pre id="embed-code">{{ embed }}</pre>
+          <p class="hint">Place this before <code>&lt;/body&gt;</code> on pages that should show the chat widget.</p>
+          <p><a href="/preview">Open widget preview</a></p>
+        </div>
+      </section>
+
+      <section class="view" id="view-knowledge">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Paste text</h2>
+            <label>Title <input id="paste-title" placeholder="Shipping policy"></label>
+            <label>Content <textarea id="paste-text" rows="8" placeholder="Paste the page or notes visitors should be able to ask about."></textarea></label>
+            <button type="button" id="paste-save">Add text</button>
+          </div>
+          <div class="card">
+            <h2>Upload a file</h2>
+            <p class="hint">PDF, TXT, or Markdown. Up to 10 MB.</p>
+            <input id="upload-file" type="file" accept=".pdf,.txt,.md,.markdown">
+            <button type="button" id="upload-save">Upload</button>
+            <hr>
+            <h2>Import from your site</h2>
+            <p class="hint">Same host only. Private addresses are blocked. robots.txt is respected. Page cap applies.</p>
+            <label>Page or sitemap URL <input id="crawl-url" placeholder="https://example.com/sitemap.xml"></label>
+            <label>Page cap <input id="crawl-cap" type="number" min="1" max="20" value="10"></label>
+            <button type="button" id="crawl-save">Import pages</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Sources</h2>
+          <p class="error" id="knowledge-error" hidden></p>
+          <div id="source-list" class="source-list"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-widget">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Widget appearance</h2>
+            <label>Name <input id="bot-name" value="{{ settings.bot_name }}"></label>
+            <label>Colour <input id="bot-color" type="color" value="{{ settings.bot_color }}"></label>
+            <label>Greeting <textarea id="bot-greeting" rows="3">{{ settings.bot_greeting }}</textarea></label>
+            <label>Allowed domains <textarea id="allowed-domains" rows="3" placeholder="example.com, www.example.com">{{ settings.allowed_domains }}</textarea></label>
+            <p class="hint">Leave domains empty to allow any site while you test. Restrict this before going live.</p>
+            <button type="button" id="widget-save">Save widget</button>
+            <p class="ok" id="widget-ok" hidden>Saved.</p>
+          </div>
+          <div class="card preview-card">
+            <h2>Live preview</h2>
+            <p>The widget on this dashboard uses the saved settings.</p>
+            <a href="/preview">Open a full preview page</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-model">
+        <div class="card">
+          <h2>Bring your own model</h2>
+          <p>Use any OpenAI-compatible API, or a local Ollama server. The API key stays on this server and is never sent to the browser.</p>
+          <label>Provider
+            <select id="provider">
+              <option value="openai">OpenAI-compatible API</option>
+              <option value="ollama">Ollama</option>
+            </select>
+          </label>
+          <label>Base URL <input id="base-url" placeholder="https://api.openai.com/v1"></label>
+          <label>API key <input id="api-key" type="password" placeholder="{% if settings.api_key_set %}Saved {{ settings.api_key_hint }} — leave blank to keep{% else %}Optional for local Ollama{% endif %}"></label>
+          <label>Chat model <input id="chat-model" placeholder="gpt-4o-mini or llama3.2"></label>
+          <label>Embedding model <input id="embedding-model" placeholder="Optional. Leave blank to use keyword search."></label>
+          <div class="row">
+            <button type="button" id="model-save">Save model</button>
+            <button type="button" class="ghost" id="model-test">Test connection</button>
+            <button type="button" class="ghost" id="model-clear">Clear key</button>
+          </div>
+          <p class="ok" id="model-ok" hidden></p>
+          <p class="error" id="model-error" hidden></p>
+          <p class="hint">Without a chat model, {{ brand.NAME }} still answers from your content in demo mode by quoting the matching passages.</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-conversations">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Recent conversations</h2>
+            <div id="convo-list" class="source-list"></div>
+          </div>
+          <div class="card">
+            <h2>Transcript</h2>
+            <div id="convo-detail" class="transcript"><p class="hint">Select a conversation.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

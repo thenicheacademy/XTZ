@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · {{ brand.NAME }}</title>
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="mark" aria-hidden="true"></div>
+    <h1>{{ brand.NAME }}</h1>
+    <p class="lede">{{ brand.TAGLINE }}</p>
+    <form method="post" action="/login">
+      <label for="token">Admin token</label>
+      <input id="token" name="token" type="password" autocomplete="current-password" required autofocus>
+      <p class="hint">The token is printed in the server log on first start. There is no default password.</p>
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+      <button type="submit">Open dashboard</button>
+    </form>
+  </main>
+</body>
+</html>

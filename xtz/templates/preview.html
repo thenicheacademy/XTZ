@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget preview · {{ brand.NAME }}</title>
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="preview-body">
+  <header class="preview-bar">
+    <a href="/">Back to dashboard</a>
+    <span>Widget preview</span>
+  </header>
+  <main class="preview-page">
+    <p class="kicker">Sample page</p>
+    <h1>This is how the widget looks on a site.</h1>
+    <p>Open the chat button in the corner and ask a question covered by your knowledge sources.</p>
+  </main>
+  <script src="{{ base }}/widget.js" data-bot="{{ bot_id }}" async></script>
+</body>
+</html>
