@@ -101,7 +101,10 @@ def session_valid(conn: sqlite3.Connection, token: str | None) -> bool:
     ).fetchone()
     if row is None:
         return False
-    expires = datetime.fromisoformat(row["expires_at"])
+    try:
+        expires = datetime.fromisoformat(row["expires_at"])
+    except (TypeError, ValueError):
+        return False
     if expires.tzinfo is None:
         expires = expires.replace(tzinfo=timezone.utc)
     if expires < utcnow():

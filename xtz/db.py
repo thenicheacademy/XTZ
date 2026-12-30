@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
+
+_THREAD_LOCAL = threading.local()
 
 SCHEMA = """
 PRAGMA journal_mode = WAL;
@@ -84,6 +87,22 @@ def connect(db_path: Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode = WAL")
+    return conn
+
+
+def thread_connection(db_path: Path) -> sqlite3.Connection:
+    """Return a SQLite connection owned by the current thread.
+
+    FastAPI runs sync endpoints in a thread pool. A single shared connection is
+    not safe for concurrent use and can return corrupt rows under dashboard load.
+    """
+    key = str(db_path)
+    conn = getattr(_THREAD_LOCAL, "conn", None)
+    path = getattr(_THREAD_LOCAL, "path", None)
+    if conn is None or path != key:
+        conn = connect(db_path)
+        _THREAD_LOCAL.conn = conn
+        _THREAD_LOCAL.path = key
     return conn
 
 

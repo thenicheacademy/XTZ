@@ -22,7 +22,7 @@ from xtz.auth import (
 from xtz.chat import answer_question, ensure_conversation, get_conversation, list_conversations, log_message
 from xtz.config import Settings, load_settings
 from xtz.crawl import CrawlError
-from xtz.db import connect, init_db
+from xtz.db import connect, init_db, thread_connection
 from xtz.demo import seed_demo
 from xtz.ingest import delete_source, ingest_crawl, ingest_paste, ingest_upload, list_sources, reindex_embeddings
 from xtz.llm import ModelError, ping
@@ -65,7 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=str(PACKAGE_DIR / "static")), name="static")
 
     def db() -> sqlite3.Connection:
-        return app.state.db
+        return thread_connection(settings.db_path)
 
     def require_admin(request: Request) -> None:
         token = request.cookies.get(SESSION_COOKIE)
